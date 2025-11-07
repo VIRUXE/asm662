@@ -1,0 +1,208 @@
+define endian=little;
+define alignment=1;
+
+# Address spaces
+define space RAM       type=ram_space      size=2  wordsize=1 default;
+define space REGISTER  type=register_space size=4;
+
+# Registers (aliases included for clarity/readability)
+define register offset=0x00 size=1 r0 r1 r2 r3 r4 r5 r6 r7;
+
+define register offset=0x08 size=1 AL AH;          # Accumulator bytes
+define register offset=0x0A size=2 A;               # 16-bit accumulator
+
+define register offset=0x0C size=2 X1;
+define register offset=0x0E size=2 X2;
+define register offset=0x10 size=2 DP;             # Data pointer
+define register offset=0x12 size=2 USP;            # User stack pointer
+define register offset=0x14 size=2 SSP;            # System stack pointer
+define register offset=0x16 size=2 LRB;            # Local register bank
+define register offset=0x18 size=2 PSW;            # Program status word (PSWL/PSWH not explicitly split here)
+define register offset=0x1A size=2 PC;             # Program counter
+
+# Extended 16-bit registers (not aliased to rN to avoid ambiguity)
+define register offset=0x20 size=2 er0 er1 er2 er3 er4 er5 er6 er7;
+
+# Context (Data-size flag DD used by instruction variants)
+define context ctx(1)
+{
+  DD = (0,0);
+}
+
+# Generic byte tokens for variable-length decode
+define token op0 (8)
+  op=(7,0);
+
+define token op1 (8)
+  b1=(7,0);
+
+define token op2 (8)
+  b2=(7,0);
+
+define token op3 (8)
+  b3=(7,0);
+
+define token op4 (8)
+  b4=(7,0);
+
+# Helpers
+macro imm16():2 { local v:2 = zext(b1) | (zext(b2) << 8); return v; }
+macro abs16():2 { local v:2 = zext(b1) | (zext(b2) << 8); return v; }
+macro rel8():2  { local v:2 = sext(b1); return v; }
+
+# -----------------------
+# Core instructions
+# -----------------------
+
+# NOP (00)
+: op=0x00 is op0 { }
+
+# BRK (FF) - treated as no-semantics breakpoint
+: op=0xFF is op0 { }
+
+# SJ rel8 (CB, disp8) - short jump relative
+: op=0xCB b1 is op0 op1
+{
+  goto inst_next + rel8();
+}
+
+# J addr16 (03, addrl, addrh)
+: op=0x03 b1 b2 is op0 op1 op2
+{
+  goto abs16();
+}
+
+# CAL addr16 (32, addrl, addrh)
+: op=0x32 b1 b2 is op0 op1 op2
+{
+  call abs16();
+}
+
+# SCAL rel8 (31, disp8)
+: op=0x31 b1 is op0 op1
+{
+  call inst_next + rel8();
+}
+
+# RT (01)
+: op=0x01 is op0 { return; }
+
+# RTI (02)
+: op=0x02 is op0 { return; }
+
+# -----------------------
+# Data transfer / load-store
+# -----------------------
+
+# L A, #N16 (67, NL, NH)
+: op=0x67 b1 b2 is op0 op1 op2
+{
+  A = imm16();
+}
+
+# LB A, #N8 (77, N8)
+: op=0x77 b1 is op0 op1
+{
+  AL = b1;
+  AH = 0;
+}
+
+# MOV X1, A (50)
+: op=0x50 is op0
+{
+  X1 = A;
+}
+
+# MOV X2, A (51)
+: op=0x51 is op0
+{
+  X2 = A;
+}
+
+# MOV DP, #N16 (62, NL, NH)
+: op=0x62 b1 b2 is op0 op1 op2
+{
+  DP = imm16();
+}
+
+# L A, [DP] (E2)
+: op=0xE2 is op0
+{
+  A = *:2 DP;
+}
+
+# ST A, [DP] (D2)
+: op=0xD2 is op0
+{
+  *:2 DP = A;
+}
+
+# L A, N16[X1] (E0, NL, NH)
+: op=0xE0 b1 b2 is op0 op1 op2
+{
+  local addr:2 = imm16() + X1;
+  A = *:2 addr;
+}
+
+# ST A, N16[X1] (D0, NL, NH)
+: op=0xD0 b1 b2 is op0 op1 op2
+{
+  local addr:2 = imm16() + X1;
+  *:2 addr = A;
+}
+
+# -----------------------
+# Arithmetic / logic (immediate to A)
+# -----------------------
+
+# ADD A, #N16 (86, NL, NH)
+: op=0x86 b1 b2 is op0 op1 op2
+{
+  A = A + imm16();
+}
+
+# SUB A, #N16 (A6, NL, NH)
+: op=0xA6 b1 b2 is op0 op1 op2
+{
+  A = A - imm16();
+}
+
+# AND A, #N16 (D6, NL, NH)
+: op=0xD6 b1 b2 is op0 op1 op2
+{
+  A = A & imm16();
+}
+
+# OR A, #N16 (E6, NL, NH)
+: op=0xE6 b1 b2 is op0 op1 op2
+{
+  A = A | imm16();
+}
+
+# XOR A, #N16 (F6, NL, NH)
+: op=0xF6 b1 b2 is op0 op1 op2
+{
+  A = A ^ imm16();
+}
+
+# -----------------------
+# Special
+# -----------------------
+
+# SWAP (83) - swap A high/low
+: op=0x83 is op0
+{
+  local lo:1 = AL;
+  local hi:1 = AH;
+  AL = hi;
+  AH = lo;
+}
+
+# EXTND (F8) - model as setting DD context to word mode
+: op=0xF8 is op0
+{
+  # Placeholder: DD context = 1 (word)
+  # This affects decode/semantics for some instructions; kept simple here.
+  # SLEIGH context write syntax uses 'contextset' with named bits
+  # but leaving semantics empty to avoid mis-modeling until refined.
+}

@@ -1,0 +1,205 @@
+head	1.5;
+access;
+symbols
+	initial:1.1.1.1 a1k0n:1.1.1;
+locks; strict;
+comment	@# @;
+
+
+1.5
+date	2003.07.14.20.05.36;	author a1k0n;	state Exp;
+branches;
+next	1.4;
+
+1.4
+date	2003.07.11.22.46.47;	author a1k0n;	state Exp;
+branches;
+next	1.3;
+
+1.3
+date	2003.07.09.20.11.30;	author a1k0n;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2003.07.09.19.50.02;	author a1k0n;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2003.07.08.21.41.45;	author a1k0n;	state Exp;
+branches
+	1.1.1.1;
+next	;
+
+1.1.1.1
+date	2003.07.08.21.41.45;	author a1k0n;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.5
+log
+@Some changes/additions to RAM location labelling - off(N8) now finds symbolic
+RAM location labels, and PSW, ASSP, and ALRB have been added.
+@
+text
+@dasm662 ver 1.5
+
+
+INTRODUCTION
+
+This is a portable OKI 66201/66207/66301 disassembler which does a full
+code walk over the ROM in order to determine what's code and what's data.
+Obviously, this method doesn't work 100% if there are [double] indirect
+calls.  However, it works well enough to be useful.
+
+Full source is provided under the BSD license.  Feel free to make
+derivative projects.
+
+The code is ANSI C/C++.  The actual opcode disassembler back end is
+generated from perl out of the 66207.op file provided in Doc's
+disassembler, without which this would not be possible.  I corrected a few
+errors in that file, by the way, and perhaps introduced some of my own, but
+the output seems OK so far.
+
+
+AUTHOR
+
+dasm662 was written by Andy Sloane <andy@@a1k0n.net>.
+
+
+INVOCATION
+
+Run it like this:
+dasm662 P28.bin P28dump.asm
+to disasseble P28.bin into a new file called P28dump.asm.  If you specify a
+dash (-) for the second argument it will output to stdout.
+
+You can also specify addresses that the code walk doesn't reach as extra
+arguments, i.e.:
+dasm662 P30-US.bin p30.asm 02B2
+
+
+CHANGELOG
+
+Changes from 1.4:
+	- Misc bugfixes.
+	- Added some zero-page SFRs which shadow registers:
+		- added ASSP (00h) and SSPH (01h) - (SSP register)
+		- added ALRB (02h) and LRBH (03h) - (LRB register)
+		- added PSW (04h) and zp_PSWH (05h) - (PSWL and PSWH)
+	- Added symbolic RAM location labelling to off(N8) addressing modes.
+	  In the case where LRB is set such that indexing starts at page 0,
+	  the zero-page registers show up, i.e. off(PSW)
+
+Changes from 1.3:
+	- Now tracks the LRB register and displays the current page and
+	  register bank for each instruction.  (It only watches for 
+	  MOV LRB, #N16 instructions, though, but this turns out to be
+	  sufficient)
+	- Changed display format:
+		- Calls show "(DD0,P01,B80)" meaning dd is 0, page 01, register
+		  bank @@80
+		- Instructions show "ADDR D PP BB opcodes..." (D is DD, PP is page,
+		  BB is register bank)
+	- Offset page addressing is now shown as off(0HHLLh) where LL is the
+	  actual offset byte in the instruction and HH is the guessed page
+	  address from the LRB register tracking above.
+	- Symbols for the 66201/66207 are now used in zero-page addressing.
+Changes from 1.2:
+	- Integrated with asm662 distribution
+	- Fixed a few opcode bugs found while writing asm662
+	- Now produces code re-assemblable by asm662!
+Changes from 1.1:
+	- Pretty printing fixes:
+		- Put labels on the same line as their code
+		- special-cased two bytes of data to produce "DW"s
+		- Made instruction/operand formatting consistent: 
+		  "INSTR OPR1, OPR2" (always a space after the comma)
+	- Branch targets are now symbolic (i.e. "label_02ba" instead of 02BA)
+	- Hex values are shown as 0xxh instead of XX in order to be compatible
+	  with assemblers (this could be changed to 0xXX if someone has a
+	  strong preference).  The reason for this is that an assembler won't
+	  be able to tell the difference between the hex value "FE" and the
+	  symbol "FE".  0FE would be sufficient if the default radix is 16, but
+	  I'd rather not assume that.
+	- Architectural cleanup.  Still messy, but it works.
+Changes from 1.0:
+	- Corrected some disassembler bugs.
+	- Made second commandline option for output.
+	- Cleaned up the code a bit.
+	- Added user labels specified on the commandline.
+
+@
+
+
+1.4
+log
+@Predefined 66201/66207 zero-page registers.  Dissassembler now looks these
+up for all zero-page addressing instructions.
+@
+text
+@d1 1
+a1 1
+dasm662 ver 1.4
+d39 10
+@
+
+
+1.3
+log
+@Updated documentation and fixed bigendian bugs.
+@
+text
+@d50 4
+@
+
+
+1.2
+log
+@Updated documentation.  Also, changed assembler Makefile to use yacc
+instead of bison.  It's the same thing.
+@
+text
+@d6 7
+a12 4
+This is a quick and dirty OKI 66201/66207/66301 disassembler which does a
+full code walk over the ROM in order to determine what's code and what's
+data.  Obviously, this method doesn't work 100% if there are [double]
+indirect calls.  However I think it's a good starting point.
+a19 3
+Full source is provided under the BSD license, along with a Win32 console 
+binary.  This also compiles under FreeBSD, Linux, etc, and shouldn't be
+endian-dependent at all.  Feel free to make derivative projects.
+d21 1
+a21 1
+Enjoy.
+d23 1
+a23 1
+a1k0n <andy@@a1k0n.net>
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d1 1
+a1 1
+dasm662 ver 1.3
+d40 10
+@
+
+
+1.1.1.1
+log
+@import of asm662 66k development tools
+@
+text
+@@

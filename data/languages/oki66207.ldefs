@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language_definitions>
+  <language processor="OKI66207" endian="little" size="16" variant="default"
+            version="1.0" id="OKI:66207:LE:16:default">
+    <description>OKI 66201/66207/66301 16-bit MCU</description>
+    <slafile>oki66207.slaspec</slafile>
+    <pspec>oki66207.pspec</pspec>
+    <cspec>oki66207.cspec</cspec>
+  </language>
+</language_definitions>

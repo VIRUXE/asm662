@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<processor_spec>
+  <programcounter register="PC"/>
+
+  <default_spaces>
+    <space name="RAM"/>
+  </default_spaces>
+
+  <context_data>
+    <context register="ctx">
+      <field name="DD" leastbit="0" bitlength="1"/>
+    </context>
+  </context_data>
+
+  <register_data>
+    <register name="SP" role="stackpointer" />
+    <mapping register="SP" to="USP"/>
+  </register_data>
+
+  <readonly/>
+</processor_spec>
