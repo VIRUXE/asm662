@@ -1,13 +1,14 @@
 # asm662 Toolkit
 
-This repo bundles the original `asm662` assembler and `dasm662` disassembler for the OKI 66k microcontroller family (66201 / 66207 / 66301) used in a ton of Honda ECUs. It also carries early Ghidra language support files plus a few experimental tools that poke at higher level analysis.
+This repo bundles the original `asm662` assembler and `dasm662` disassembler for the OKI 66k microcontroller family (66201 / 66207 / 66301) used in a ton of Honda ECUs, plus a few experimental tools that poke at higher level analysis.
+
+> **Ghidra?** The Ghidra processor module (SLEIGH) lives in its own repo now: [VIRUXE/ghidra-oki66207](https://github.com/VIRUXE/ghidra-oki66207). It is auto-generated from this repo's `src/66207.op`, so the two decoders stay in sync.
 
 ## Highlights
 
 - Portable multi-pass assembler with a C-style expression parser and symbolic zero-page register awareness.
 - Code-walking disassembler that rebuilds `asm662`-friendly output and tracks DD/page/bank context.
 - Shared opcode descriptions (`src/66207.op`) and register maps (`src/66207_regs.h`) so both tools stay in sync.
-- Ghidra language definition (`data/languages/oki66207.*`) for modern reverse-engineering workflows.
 - BSD-style license from the original author (Andy Sloane / a1k0n) encouraging forks and derivatives.
 
 ## Layout
@@ -15,7 +16,6 @@ This repo bundles the original `asm662` assembler and `dasm662` disassembler for
 - `src/asm/` — assembler sources, lexer/parser fragments, and build scripts.
 - `src/dasm/` — disassembler sources, pretty-printer, and opcode generator.
 - `src/66207_regs.h` & `src/66207.op` — shared CPU register map and opcode table.
-- `data/languages/` — Ghidra .slaspec, .cspec, .pspec, and loader stub.
 - `experimental/` — OCaml prototypes and scripts exploring alternative opcode pipelines.
 - `ASM.txt` / `DASM.txt` — upstream manuals preserved verbatim.
 - `ASM.md` / `DASM.md` — Markdown summaries of the assembler and disassembler docs.
@@ -52,10 +52,9 @@ Check `ASM.txt` and `DASM.txt` when you want the gritty syntax rules, directives
 - For a Markdown-friendly walkthrough of the assembler, read [`ASM.md`](ASM.md).
 - For a Markdown summary of the disassembler, read [`DASM.md`](DASM.md).
 
-## Ghidra Language Pack
+## Ghidra
 
-- Copy files under `data/languages` into your Ghidra `Ghidra/Processors` tree (or build with `support/analyzeHeadless`).
-- The `.README.md` inside that folder explains loader setup and the opinionated defaults.
+The SLEIGH processor module moved to its own repo: [VIRUXE/ghidra-oki66207](https://github.com/VIRUXE/ghidra-oki66207). It is generated from this repo's `src/66207.op` opcode table.
 
 ## Experimental Folder
 
