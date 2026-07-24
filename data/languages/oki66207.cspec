@@ -1,18 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <compiler_spec>
   <global>
-    <stackpointer register="USP"/>
-    <default_proto calling_convention="__default"/>
+    <range space="RAM"/>
   </global>
-
-  <prototype name="__default" extrapop="0" stackshift="0">
-    <input/>
-    <output>
-      <pentry minsize="1" maxsize="2">
-        <register name="A"/>
-      </pentry>
-    </output>
-  </prototype>
-
-  <callfixup name="__default"/>
+  <stackpointer register="USP" space="RAM"/>
+  <default_proto>
+    <prototype name="__stdcall" extrapop="2" stackshift="2">
+      <input>
+        <pentry minsize="1" maxsize="2">
+          <register name="A"/>
+        </pentry>
+      </input>
+      <output>
+        <pentry minsize="1" maxsize="2">
+          <register name="A"/>
+        </pentry>
+      </output>
+      <unaffected>
+        <register name="USP"/>
+      </unaffected>
+    </prototype>
+  </default_proto>
 </compiler_spec>
